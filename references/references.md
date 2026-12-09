@@ -1,0 +1,7 @@
+- https://medium.com/@sunil.jangir07/soft-computing-introduction-5080ebc34f63
+- https://www.ibm.com/think/topics/ai-reasoning
+- https://www.geeksforgeeks.org/artificial-intelligence/types-of-reasoning-in-artificial-intelligence/
+- https://informatika.stei.itb.ac.id/~rinaldi.munir/MetNum/2011-2012/Pengantar%20Logika%20Fuzzy.pdf
+- `references\CAK2HAB3_Fuzzy-Reasoning.pdf`
+- https://www.geeksforgeeks.org/artificial-intelligence/fuzzy-logic-introduction/
+- https://informatika.stei.itb.ac.id/~rinaldi.munir/Matdis/2024-2025/Makalah/Makalah-IF1220-Matdis-2024%20(87).pdf
