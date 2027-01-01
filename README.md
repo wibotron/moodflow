@@ -76,11 +76,9 @@ Formal equations, rule specifications, and ablation benchmarks are documented in
 
 ### Project Structure
 
-<details>
-<summary>Show directory tree</summary>
 
 ```text
-.
+moodflow/
 ├── .streamlit/config.toml        # Streamlit theme and client configuration
 ├── app/
 │   ├── main.py                   # Application entry point (4-tab workspace)
@@ -112,8 +110,6 @@ Formal equations, rule specifications, and ablation benchmarks are documented in
 ├── notebooks/                    # Offline pipeline (01 EDA, 02 Preprocessing, 03 Backbone and Eval)
 └── requirements.txt              # Python package dependencies
 ```
-
-</details>
 
 ## Prerequisites
 
