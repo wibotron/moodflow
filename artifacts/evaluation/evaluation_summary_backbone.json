@@ -1,0 +1,324 @@
+{
+  "catalog_size": 277848,
+  "test_size": 55577,
+  "rule_audits": {
+    "mood_4input": {
+      "happy": {
+        "n_rules": 10,
+        "covered": 81,
+        "total_cells": 81,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      },
+      "energetic": {
+        "n_rules": 12,
+        "covered": 81,
+        "total_cells": 81,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      },
+      "calm": {
+        "n_rules": 14,
+        "covered": 81,
+        "total_cells": 81,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      },
+      "sad": {
+        "n_rules": 20,
+        "covered": 81,
+        "total_cells": 81,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      }
+    },
+    "mood_2input": {
+      "happy": {
+        "n_rules": 6,
+        "covered": 9,
+        "total_cells": 9,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      },
+      "energetic": {
+        "n_rules": 5,
+        "covered": 9,
+        "total_cells": 9,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      },
+      "calm": {
+        "n_rules": 5,
+        "covered": 9,
+        "total_cells": 9,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      },
+      "sad": {
+        "n_rules": 6,
+        "covered": 9,
+        "total_cells": 9,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      }
+    },
+    "texture_27": {
+      "texture": {
+        "n_rules": 27,
+        "covered": 27,
+        "total_cells": 27,
+        "hard_conflicts": 0,
+        "soft_overlaps": 0
+      }
+    }
+  },
+  "ablation2_mood_fis": [
+    {
+      "FIS_Configuration": "2-input Baseline Sugeno (min)",
+      "Mean_KW_EtaSq": 0.5225143275687483,
+      "Mean_OvR_AUC": 0.8128946558290135,
+      "Top1_Bal_Acc": 0.47327936728547426,
+      "Top1_Macro_F1": 0.46054416861084,
+      "Top2_Hit (%)": 85.23310002339097,
+      "Brier_Score": 0.6001467184726678,
+      "Calm_Recall (%)": 14.518413597733712,
+      "Test_Time (s)": 0.04707240010611713
+    },
+    {
+      "FIS_Configuration": "4-input Quantile Sugeno (min)",
+      "Mean_KW_EtaSq": 0.5430192247180496,
+      "Mean_OvR_AUC": 0.8450795486901626,
+      "Top1_Bal_Acc": 0.6159875021209399,
+      "Top1_Macro_F1": 0.5473163200630259,
+      "Top2_Hit (%)": 84.88403476258163,
+      "Brier_Score": 0.5741725936097137,
+      "Calm_Recall (%)": 86.66194523135033,
+      "Test_Time (s)": 0.03546990000177175
+    },
+    {
+      "FIS_Configuration": "4-input Quantile Sugeno (prod)",
+      "Mean_KW_EtaSq": 0.5482960957845019,
+      "Mean_OvR_AUC": 0.8455101711921725,
+      "Top1_Bal_Acc": 0.615499697795578,
+      "Top1_Macro_F1": 0.5453680183367414,
+      "Top2_Hit (%)": 85.21330766324199,
+      "Brier_Score": 0.573935772108853,
+      "Calm_Recall (%)": 87.0042492917847,
+      "Test_Time (s)": 0.0640932999085635
+    },
+    {
+      "FIS_Configuration": "4-input Circumplex Sugeno (min)",
+      "Mean_KW_EtaSq": 0.5489255207731057,
+      "Mean_OvR_AUC": 0.8481384132654022,
+      "Top1_Bal_Acc": 0.6168970133579254,
+      "Top1_Macro_F1": 0.5478480705332038,
+      "Top2_Hit (%)": 84.90562642819872,
+      "Brier_Score": 0.5715568081728906,
+      "Calm_Recall (%)": 85.16288951841359,
+      "Test_Time (s)": 0.039360999944619834
+    },
+    {
+      "FIS_Configuration": "4-input Uniform Sugeno (min)",
+      "Mean_KW_EtaSq": 0.5419781730967226,
+      "Mean_OvR_AUC": 0.845366429277582,
+      "Top1_Bal_Acc": 0.6164457990595451,
+      "Top1_Macro_F1": 0.5554470047878928,
+      "Top2_Hit (%)": 84.50977922521906,
+      "Brier_Score": 0.581037517368941,
+      "Calm_Recall (%)": 78.29320113314448,
+      "Test_Time (s)": 0.03755000000819564
+    },
+    {
+      "FIS_Configuration": "4-input Quantile Mamdani (min)",
+      "Mean_KW_EtaSq": 0.5493507901372825,
+      "Mean_OvR_AUC": 0.8486583761242534,
+      "Top1_Bal_Acc": 0.6142232206994332,
+      "Top1_Macro_F1": 0.5459948587868206,
+      "Top2_Hit (%)": 85.75849722007305,
+      "Brier_Score": 0.5795049530777354,
+      "Calm_Recall (%)": 86.6265344664778,
+      "Test_Time (s)": 1.4368263999931514
+    }
+  ],
+  "ablation2_mamdani_vs_sugeno_mood": [
+    {
+      "Mood_Channel": "happy",
+      "Spearman_Rho": 0.9894863315381358,
+      "MAD": 0.017470461336580145
+    },
+    {
+      "Mood_Channel": "energetic",
+      "Spearman_Rho": 0.9737080092482936,
+      "MAD": 0.018093704819061033
+    },
+    {
+      "Mood_Channel": "calm",
+      "Spearman_Rho": 0.9510048561034394,
+      "MAD": 0.019132600588269124
+    },
+    {
+      "Mood_Channel": "sad",
+      "Spearman_Rho": 0.9523060243057629,
+      "MAD": 0.01625751225930986
+    }
+  ],
+  "ablation2_texture": {
+    "spearman_acousticness": -0.9279940469278629,
+    "spearman_instrumentalness": -0.18161445597587145,
+    "spearman_liveness": -0.02920714299289129,
+    "normalized_shannon_entropy": 0.8668899907835211,
+    "mamdani_vs_sugeno_rho": 0.9972702226468984,
+    "mamdani_vs_sugeno_mad": 0.007321819646221407,
+    "per_mood": [
+      {
+        "Mood": "energetic",
+        "Mean": 0.690953155721028,
+        "Std": 0.11589277409357168,
+        "Median": 0.7,
+        "IQR": 0.035227272727272774
+      },
+      {
+        "Mood": "happy",
+        "Mean": 0.578636928198799,
+        "Std": 0.16079150833817457,
+        "Median": 0.6035087719298246,
+        "IQR": 0.23563847500855223
+      },
+      {
+        "Mood": "sad",
+        "Mean": 0.39151797120774734,
+        "Std": 0.1731424108806369,
+        "Median": 0.32154471544715446,
+        "IQR": 0.17048506985005846
+      },
+      {
+        "Mood": "calm",
+        "Mean": 0.17726480338812717,
+        "Std": 0.1850541282458596,
+        "Median": 0.1,
+        "IQR": 0.0050034818941504244
+      }
+    ]
+  },
+  "ablation3_static_gamma_sweep": [
+    {
+      "gamma": 0.5,
+      "Mean_Cos": 0.9291763978584071,
+      "MAE_T": 0.01814579892463214,
+      "Prec@10": 0.6166666666666667,
+      "NDCG@10": 0.6316747652927335,
+      "ILD": 0.2319067663055492,
+      "Unique_Cnt": 120
+    },
+    {
+      "gamma": 0.6,
+      "Mean_Cos": 0.9358479614332492,
+      "MAE_T": 0.02615589065654861,
+      "Prec@10": 0.6166666666666666,
+      "NDCG@10": 0.6270254077380434,
+      "ILD": 0.24394134675062792,
+      "Unique_Cnt": 120
+    },
+    {
+      "gamma": 0.7,
+      "Mean_Cos": 0.9435150941843461,
+      "MAE_T": 0.04013387927983158,
+      "Prec@10": 0.6083333333333333,
+      "NDCG@10": 0.6138951757085531,
+      "ILD": 0.2389731249619517,
+      "Unique_Cnt": 120
+    },
+    {
+      "gamma": 0.75,
+      "Mean_Cos": 0.9450525906889765,
+      "MAE_T": 0.04410804006221533,
+      "Prec@10": 0.6250000000000001,
+      "NDCG@10": 0.6280904550501439,
+      "ILD": 0.23927779499852472,
+      "Unique_Cnt": 120
+    },
+    {
+      "gamma": 0.8,
+      "Mean_Cos": 0.9480068406420084,
+      "MAE_T": 0.05434258628247283,
+      "Prec@10": 0.5833333333333333,
+      "NDCG@10": 0.6044094377736039,
+      "ILD": 0.24750786297136518,
+      "Unique_Cnt": 120
+    },
+    {
+      "gamma": 0.9,
+      "Mean_Cos": 0.9530449007865586,
+      "MAE_T": 0.08528695722165625,
+      "Prec@10": 0.5750000000000001,
+      "NDCG@10": 0.6016234371494421,
+      "ILD": 0.2360423722271073,
+      "Unique_Cnt": 114
+    },
+    {
+      "gamma": 1.0,
+      "Mean_Cos": 0.9552038370139008,
+      "MAE_T": 0.31723812756895386,
+      "Prec@10": 0.6750000000000002,
+      "NDCG@10": 0.6914689774715131,
+      "ILD": 0.3249985818578353,
+      "Unique_Cnt": 40
+    }
+  ],
+  "ablation3_static_mean_latency_ms": 0.8026619062071577,
+  "ablation3_iso_transitions": [
+    {
+      "Transition_Strategy": "Abrupt Non-Iso",
+      "TAE": 0.31372312036119304,
+      "TS": 1.2335811384723961e-17,
+      "Init_Gap": 0.8312368148610965,
+      "Monotonicity": 0.0,
+      "Uniqueness (%)": 100.0,
+      "Latency (ms)": 3.3252499997615814
+    },
+    {
+      "Transition_Strategy": "Iso-Linear (eta=0)",
+      "TAE": 0.04175929609041707,
+      "TS": 0.13174658428709227,
+      "Init_Gap": 0.044094778575782034,
+      "Monotonicity": 0.9699070156514069,
+      "Uniqueness (%)": 100.0,
+      "Latency (ms)": 3.3245166802468398
+    },
+    {
+      "Transition_Strategy": "Iso-Linear (eta=0.15)",
+      "TAE": 0.05091635960559087,
+      "TS": 0.12069637132721672,
+      "Init_Gap": 0.044094778575782034,
+      "Monotonicity": 0.975092823802688,
+      "Uniqueness (%)": 100.0,
+      "Latency (ms)": 53.04613336920738
+    },
+    {
+      "Transition_Strategy": "Iso-Cosine (eta=0.15)",
+      "TAE": 0.04959556462425382,
+      "TS": 0.11826397191611186,
+      "Init_Gap": 0.044094778575782034,
+      "Monotonicity": 0.9745870057419057,
+      "Uniqueness (%)": 100.0,
+      "Latency (ms)": 46.71561665600166
+    },
+    {
+      "Transition_Strategy": "Iso-Lin + Tex (gamma=0.75)",
+      "TAE": 0.06288298060367191,
+      "TS": 0.11655710268171747,
+      "Init_Gap": 0.049043696649134716,
+      "Monotonicity": 0.9605198177728914,
+      "Uniqueness (%)": 100.0,
+      "Latency (ms)": 66.71546665408339
+    }
+  ],
+  "ablation4_runtime": {
+    "full_catalog_mood_sugeno_s": 0.5423515998991206,
+    "full_catalog_mood_mamdani_s": 5.229364600032568,
+    "mood_speedup_x": 9.642019311836176,
+    "full_catalog_tex_sugeno_s": 0.26173320005182177,
+    "full_catalog_tex_mamdani_s": 1.568957900046371,
+    "texture_speedup_x": 5.9944932463123735
+  }
+}

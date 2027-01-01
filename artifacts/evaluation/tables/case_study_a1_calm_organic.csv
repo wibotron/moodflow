@@ -1,0 +1,6 @@
+uri,mood,valence,arousal,acousticness,mu_happy,mu_energetic,mu_calm,mu_sad,texture_index,score
+spotify:track:2omUmttfvQYBYtTyO1FDhr,calm,0.521,0.0696462050731328,0.939,0.15,0.15,0.85,0.15,0.1,0.9672435368403403
+spotify:track:79NuT2YtlM18mndrxJ07dN,calm,0.759,0.0455488513773163,0.977,0.15,0.15,0.85,0.15,0.1,0.9672435368403403
+spotify:track:4Qpu4oNJescSoVm54YjLlN,sad,0.841,0.265502592848305,0.935,0.15,0.15,0.85,0.15,0.1,0.9672435368403403
+spotify:track:0Ax6I0LREdPd2puc10dLWh,calm,0.917,0.2116387062697534,0.966,0.15,0.15,0.85,0.15,0.1,0.9672435368403403
+spotify:track:6qeHfyxJLCStcTYrkMoxdJ,calm,0.727,0.2944134587548321,0.938,0.15,0.15,0.85,0.15,0.1,0.9672435368403403

@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "test_size": 0.2,
+  "tempo_p1_cap": 63.586,
+  "loudness_p1_ref": -33.0913,
+  "arousal_formula": "MinMax(energy^alpha * loudness_norm^beta)^kappa",
+  "arousal_alpha": 0.8,
+  "arousal_beta": 0.6,
+  "tau_train": 0.5099126093371146,
+  "kappa": 1.0291474302621557,
+  "m_cal_after_train": 1.0,
+  "m_cal_after_test": 0.9959369283056707
+}

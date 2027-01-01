@@ -13,8 +13,21 @@ venv/
 env/
 
 # Large datasets & generated outputs
+data/raw/*.csv
+data/processed/*.csv
 data/*.csv
+!data/raw/.gitkeep
+!data/processed/.gitkeep
 output/
 
 # Reference PDFs (keep references.md)
 references/*.pdf
+
+# Some external needs
+external/Notebook
+external/paper
+
+# Some docs needed for univ report
+docs/paper/MoodFlow-v1.pdf
+docs/slides/MoodFlow-v1
+docs/slides/UoB_template/

@@ -1,0 +1,36 @@
+{
+  "dataset_total_tracks": 277938,
+  "train_filtered_tracks": 222271,
+  "eda_sample_tracks": 22227,
+  "tempo_p1_bpm": 63.586,
+  "loudness_p1_db": -33.0913,
+  "stage1_winner": "Power Interaction (a=0.8, b=0.6)",
+  "tau_train": 0.5099126093371146,
+  "kappa": 1.0291474302621557,
+  "stage2_calibrated": {
+    "candidate": "Power Interaction (a=0.8, b=0.6) + PowerCal (kappa=1.029)",
+    "M_pol": 0.8741356839096162,
+    "M_sep": 0.6778007672856793,
+    "M_geom_data": 0.5915983124552264,
+    "M_geom_theo": 0.550299898920211,
+    "M_cal": 0.978713037384273,
+    "tau_youden": 0.5106434813078635,
+    "S1": 0.7050770323004738,
+    "S2": 0.7515961047545218
+  },
+  "critic_weights": {
+    "M_pol": 0.2057917283616994,
+    "M_sep": 0.16931931161716143,
+    "M_geom_theo": 0.09709877951670502,
+    "M_cal": 0.5277901805044342
+  },
+  "dirichlet_top_candidate": {
+    "candidate": "Power Interaction (a=0.8, b=0.6) + PowerCal (kappa=1.029)",
+    "Dirichlet_WinRate (%)": 85.0,
+    "Dirichlet_MeanRank": 1.43,
+    "LOMO_no_M_pol_rank": 1,
+    "LOMO_no_M_sep_rank": 4,
+    "LOMO_no_M_geom_theo_rank": 1,
+    "LOMO_no_M_cal_rank": 1
+  }
+}

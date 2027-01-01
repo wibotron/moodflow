@@ -1,0 +1,933 @@
+{
+  "mood_order": [
+    "happy",
+    "energetic",
+    "calm",
+    "sad"
+  ],
+  "mood_mf_quantile": {
+    "valence": {
+      "low": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.22,
+          0.435
+        ]
+      ],
+      "medium": [
+        "tri",
+        [
+          0.22,
+          0.435,
+          0.665
+        ]
+      ],
+      "high": [
+        "trap",
+        [
+          0.435,
+          0.665,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "arousal": {
+      "low": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.34170774325658737,
+          0.5634108338414539
+        ]
+      ],
+      "medium": [
+        "tri",
+        [
+          0.34170774325658737,
+          0.5634108338414539,
+          0.7331717551658434
+        ]
+      ],
+      "high": [
+        "trap",
+        [
+          0.5634108338414539,
+          0.7331717551658434,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "acousticness": {
+      "low": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.034,
+          0.262
+        ]
+      ],
+      "medium": [
+        "tri",
+        [
+          0.034,
+          0.262,
+          0.754
+        ]
+      ],
+      "high": [
+        "trap",
+        [
+          0.262,
+          0.754,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "danceability": {
+      "low": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.432,
+          0.571
+        ]
+      ],
+      "medium": [
+        "tri",
+        [
+          0.432,
+          0.571,
+          0.693
+        ]
+      ],
+      "high": [
+        "trap",
+        [
+          0.571,
+          0.693,
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "texture_mf": {
+    "acousticness": {
+      "low": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.034,
+          0.262
+        ]
+      ],
+      "medium": [
+        "tri",
+        [
+          0.034,
+          0.262,
+          0.754
+        ]
+      ],
+      "high": [
+        "trap",
+        [
+          0.262,
+          0.754,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "instrumentalness": {
+      "low": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.05,
+          0.35
+        ]
+      ],
+      "medium": [
+        "tri",
+        [
+          0.05,
+          0.35,
+          0.75
+        ]
+      ],
+      "high": [
+        "trap",
+        [
+          0.35,
+          0.75,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "liveness": {
+      "low": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.12,
+          0.3
+        ]
+      ],
+      "medium": [
+        "tri",
+        [
+          0.12,
+          0.3,
+          0.7
+        ]
+      ],
+      "high": [
+        "trap",
+        [
+          0.3,
+          0.7,
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "mood_rules_4input": {
+    "happy": [
+      {
+        "if": {
+          "valence": "high",
+          "arousal": "high"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "valence": "high",
+          "arousal": "medium",
+          "danceability": "high"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "valence": "high",
+          "arousal": "medium",
+          "danceability": "medium"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "high",
+          "arousal": "medium",
+          "danceability": "low"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "medium",
+          "arousal": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "medium",
+          "arousal": "medium",
+          "danceability": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "medium",
+          "arousal": "medium",
+          "danceability": "medium"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "valence": "medium",
+          "arousal": "medium",
+          "danceability": "low"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "valence": "low"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "arousal": "low"
+        },
+        "then": "low"
+      }
+    ],
+    "energetic": [
+      {
+        "if": {
+          "arousal": "high",
+          "acousticness": "low",
+          "valence": "low"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "high",
+          "acousticness": "low",
+          "valence": "medium"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "high",
+          "acousticness": "low",
+          "valence": "high",
+          "danceability": "low"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "high",
+          "acousticness": "low",
+          "valence": "high",
+          "danceability": "medium"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "high",
+          "acousticness": "medium",
+          "valence": "low"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "high",
+          "acousticness": "low",
+          "valence": "high",
+          "danceability": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "high",
+          "acousticness": "medium",
+          "valence": "medium"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "high",
+          "acousticness": "medium",
+          "valence": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "medium",
+          "acousticness": "low"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "medium",
+          "acousticness": "medium"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "arousal": "low"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "acousticness": "high"
+        },
+        "then": "low"
+      }
+    ],
+    "calm": [
+      {
+        "if": {
+          "arousal": "low",
+          "acousticness": "high",
+          "valence": "low"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "low",
+          "acousticness": "high",
+          "valence": "high"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "low",
+          "acousticness": "high",
+          "valence": "medium",
+          "danceability": "low"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "low",
+          "acousticness": "medium",
+          "valence": "high"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "arousal": "low",
+          "acousticness": "high",
+          "valence": "medium",
+          "danceability": "medium"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "low",
+          "acousticness": "high",
+          "valence": "medium",
+          "danceability": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "low",
+          "acousticness": "medium",
+          "valence": "low"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "low",
+          "acousticness": "medium",
+          "valence": "medium"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "medium",
+          "acousticness": "high",
+          "danceability": "low"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "arousal": "medium",
+          "acousticness": "high",
+          "danceability": "medium"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "arousal": "medium",
+          "acousticness": "high",
+          "danceability": "high"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "arousal": "medium",
+          "acousticness": "medium"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "arousal": "high"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "acousticness": "low"
+        },
+        "then": "low"
+      }
+    ],
+    "sad": [
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "low",
+          "acousticness": "medium"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "low",
+          "acousticness": "low",
+          "danceability": "medium"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "low",
+          "acousticness": "high",
+          "danceability": "medium"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "medium",
+          "acousticness": "medium"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "medium",
+          "acousticness": "low",
+          "danceability": "low"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "medium",
+          "acousticness": "high",
+          "danceability": "low"
+        },
+        "then": "high"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "low",
+          "acousticness": "low",
+          "danceability": "low"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "low",
+          "acousticness": "low",
+          "danceability": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "low",
+          "acousticness": "high",
+          "danceability": "low"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "low",
+          "acousticness": "high",
+          "danceability": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "medium",
+          "acousticness": "low",
+          "danceability": "medium"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "medium",
+          "acousticness": "low",
+          "danceability": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "medium",
+          "acousticness": "high",
+          "danceability": "medium"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "low",
+          "arousal": "medium",
+          "acousticness": "high",
+          "danceability": "high"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "medium",
+          "arousal": "low",
+          "danceability": "medium"
+        },
+        "then": "medium"
+      },
+      {
+        "if": {
+          "valence": "medium",
+          "arousal": "low",
+          "danceability": "low"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "valence": "medium",
+          "arousal": "low",
+          "danceability": "high"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "valence": "medium",
+          "arousal": "medium"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "valence": "high"
+        },
+        "then": "low"
+      },
+      {
+        "if": {
+          "arousal": "high"
+        },
+        "then": "low"
+      }
+    ]
+  },
+  "texture_rules_27": [
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "high",
+        "liveness": "high"
+      },
+      "then": "very_organic"
+    },
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "high",
+        "liveness": "medium"
+      },
+      "then": "very_organic"
+    },
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "high",
+        "liveness": "low"
+      },
+      "then": "very_organic"
+    },
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "medium",
+        "liveness": "high"
+      },
+      "then": "very_organic"
+    },
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "medium",
+        "liveness": "medium"
+      },
+      "then": "organic"
+    },
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "medium",
+        "liveness": "low"
+      },
+      "then": "organic"
+    },
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "low",
+        "liveness": "high"
+      },
+      "then": "very_organic"
+    },
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "low",
+        "liveness": "medium"
+      },
+      "then": "organic"
+    },
+    {
+      "if": {
+        "acousticness": "high",
+        "instrumentalness": "low",
+        "liveness": "low"
+      },
+      "then": "organic"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "high",
+        "liveness": "high"
+      },
+      "then": "organic"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "high",
+        "liveness": "medium"
+      },
+      "then": "hybrid"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "high",
+        "liveness": "low"
+      },
+      "then": "synthetic"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "medium",
+        "liveness": "high"
+      },
+      "then": "organic"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "medium",
+        "liveness": "medium"
+      },
+      "then": "hybrid"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "medium",
+        "liveness": "low"
+      },
+      "then": "hybrid"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "low",
+        "liveness": "high"
+      },
+      "then": "organic"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "low",
+        "liveness": "medium"
+      },
+      "then": "hybrid"
+    },
+    {
+      "if": {
+        "acousticness": "medium",
+        "instrumentalness": "low",
+        "liveness": "low"
+      },
+      "then": "hybrid"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "high",
+        "liveness": "high"
+      },
+      "then": "hybrid"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "high",
+        "liveness": "medium"
+      },
+      "then": "synthetic"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "high",
+        "liveness": "low"
+      },
+      "then": "very_synthetic"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "medium",
+        "liveness": "high"
+      },
+      "then": "hybrid"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "medium",
+        "liveness": "medium"
+      },
+      "then": "synthetic"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "medium",
+        "liveness": "low"
+      },
+      "then": "very_synthetic"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "low",
+        "liveness": "high"
+      },
+      "then": "hybrid"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "low",
+        "liveness": "medium"
+      },
+      "then": "synthetic"
+    },
+    {
+      "if": {
+        "acousticness": "low",
+        "instrumentalness": "low",
+        "liveness": "low"
+      },
+      "then": "synthetic"
+    }
+  ],
+  "mood_rule_audit": {
+    "happy": {
+      "n_rules": 10,
+      "covered": 81,
+      "total_cells": 81,
+      "hard_conflicts": 0,
+      "soft_overlaps": 0
+    },
+    "energetic": {
+      "n_rules": 12,
+      "covered": 81,
+      "total_cells": 81,
+      "hard_conflicts": 0,
+      "soft_overlaps": 0
+    },
+    "calm": {
+      "n_rules": 14,
+      "covered": 81,
+      "total_cells": 81,
+      "hard_conflicts": 0,
+      "soft_overlaps": 0
+    },
+    "sad": {
+      "n_rules": 20,
+      "covered": 81,
+      "total_cells": 81,
+      "hard_conflicts": 0,
+      "soft_overlaps": 0
+    }
+  },
+  "texture_rule_audit": {
+    "texture": {
+      "n_rules": 27,
+      "covered": 27,
+      "total_cells": 27,
+      "hard_conflicts": 0,
+      "soft_overlaps": 0
+    }
+  },
+  "mood_sugeno_singletons": {
+    "low": 0.15,
+    "medium": 0.5,
+    "high": 0.85
+  },
+  "texture_sugeno_singletons": {
+    "very_organic": 0.1,
+    "organic": 0.3,
+    "hybrid": 0.5,
+    "synthetic": 0.7,
+    "very_synthetic": 0.9
+  },
+  "default_gamma": 0.75,
+  "default_eta": 0.15
+}

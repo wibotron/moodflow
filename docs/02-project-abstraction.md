@@ -1,0 +1,795 @@
+- Task:
+  - AI Reasoning: Fuzzy Inference System (FIS).
+  - Recommender System: Context-Aware Song Recommender System (CARS).
+  - rationale: 
+    - combining FIS with CARS addresses two chronic weaknesses in music recommendation—traditional collaborative filtering suffers from cold-start and cannot react to transient affective context without interaction logs, while black-box emotion models sacrifice interpretability; fuzzy reasoning handles vague, continuous human moods transparently while remaining lightweight enough for real-time contextual retrieval.
+
+- Title: 
+  - >*MoodFlow*: Dual-Engine Fuzzy Profiling for 4D Mood and Music Texture Representation in Mood-Aware Music Recommendation with Iso-Principle-Guided Transitions
+- Dataset:
+  - GitHub: https://github.com/orzanai/Moodify.
+  - Kaggle: https://www.kaggle.com/datasets/ianktoo/moodify-data.
+  - Methodology of Data Collection:
+    - Principle: **Wisdom of Crowds** which encompasses four distinct emotions (happiness, sadness, calmness, and energy).
+    - Tool: Spotify API.
+    - How: Accessing songs from extensively listened-to playlists and user-curated selections.
+  - Known Limitation:
+    - Subjective labels: 
+      - mood labels come from user-created playlists, creating overlapping boundaries—especially between `happy` vs `energetic` and `calm` vs `sad`.
+    - Class imbalance: 
+      - out of ~278k tracks, `happy` dominates the dataset, so stratified sampling and balanced metrics are necessary to avoid bias.
+    - Estimated audio features: 
+      - Spotify features are black-box computational estimates rather than direct human emotion ratings; `energy` aligns strongly with arousal, while `valence` shows only moderate alignment.
+    - Low valence bias on `calm` tracks: 
+      - calm ambient, acoustic, and instrumental songs often get Spotify `valence < 0.5`, causing them to miss strict Russell Q4 (`valence >= 0.5, arousal < 0.5`)—dropping theoretical hit rate to ~10.7%.
+    - No user interaction data: 
+      - without listening history, demographics, or timestamps, collaborative filtering is not possible; evaluation is limited to content-based and offline proxy metrics.
+    - Audio anomalies: 
+      - extreme values such as `tempo == 0` BPM and `loudness` down to `-60` dB can skew Min-Max normalization unless filtered or clipped beforehand.
+
+
+- Research Questions:
+  - RQ1
+    - how can a domain-aligned, non-redundant `arousal` feature be engineered and objectively selected from Spotify audio descriptors to maximize both affective separability and geometric consistency with Russell's circumplex model of affect while remaining scale-calibrated for fuzzy inference?
+  - RQ2
+    - how does a decoupled dual-engine data-driven Fuzzy Inference System—separating 4D continuous mood profiling from an orthogonal organic-to-synthetic music texture index—perform across Mamdani and Sugeno architectures in terms of emotional separability, fidelity, interpretability, and computational efficiency at ~278k-track scale?
+  - RQ3
+    - to what extent does integrating 4D fuzzy mood membership vectors, optional acoustic-texture preferences, and Iso-Principle stepwise emotional interpolation improve contextual alignment, trajectory smoothness, and personalization over static or single-score baselines?
+  - rationale: 
+    - these three RQs form a tight causal chain.
+    - RQ1 resolves acoustic-to-affective representation rigor.
+    - RQ2 resolves interpretable and scalable soft-computing reasoning (directly addressing gaps in Azkarayan, 2024 and Aldeshev et al., 2025).
+    - RQ3 translates fuzzy track profiles into clinically grounded emotion-regulation playlists (Heiderscheit & Madson, 2015; Starcke & von Georgi, 2024).
+
+- Methodology of Project Development:
+  - Overview:
+    - Context:
+      - type of project: research project.
+      - available variables = `['danceability', 'speechiness', 'acousticness', 'instrumentalness', 'liveness', 'valence', 'tempo', 'arousal', 'song_uri', 'mood']` with `arousal` as a generated/engineered feature (plus raw `energy` and `loudness` retained during EDA/preprocessing to construct `arousal`).
+      - unique values of `mood` = happy, energetic, sad, and calm.
+    - goals: personalized CARS + FIS as an AI Reasoning + make a contribution (*novelty*).
+    - tags: fuzzy as an AI-reasoning, context-aware recommender system, data-driven, russel's circumplex emotion model, and iso-principle.
+    - deliverables:
+      - jupyter notebooks of EDA, pre-processing, and backbone development.
+      - IEEE research paper.
+      - streamlit application.
+    - rationale: 
+      - structuring the system around data-driven fuzzy profiling rather than hard classification or monolithic single-engine rules preserves semantic explainability, prevents fuzzy rule explosion, and enables seamless vector-space recommendation (static and mood-transition) without requiring user history.
+
+  - Exploratory Data Analysis:
+    - univariate analysis.
+      - descriptive statistics of numerical features (central tendency, dispersion, quantiles, skewness, kurtosis).
+      - histograms and boxplots of numerical features.
+      - bar plot of mood.
+      - check for outliers existence (IQR + P1/P99 inspection) and duplicate/missing entries.
+    - bivariate and/or multivariate analysis.
+      - numerical variables vs mood:
+        - histograms.
+        - boxplots.
+        - heatmap of pearson correlation.
+        - heatmap of spearman correlation.
+        - feature-level separability ranking using Kruskal-Wallis $\eta^2_H$ and Mutual Information.
+        - looking for the most representative arousal variable based on geometrical-POV of russel's circumplex emotion model.
+          - random stratified sampling by `mood` (fit/evaluate on training split only to avoid leakage into final evaluation).
+          - normalize `loudness` and `tempo` to `[0, 1]`.
+          - define promising candidates of numerical variables that can represent `arousal` well:
+            - arousal is a measure of how activated, energized, or intense a feeling, emotion, or physiological state is.
+            - arousal v0 = energy.
+            - arousal v1 = loudness.
+            - arousal v2 = tempo.
+            - arousal v3 = danceability.
+            - based on evaluation of four variables above, determine the strongest between the combination of two strongest single variables using either Linear Weighted Sum, Power Interaction Product, Weighted Geometric Mean, and/or Euclidean Magnitude (L2 Norm). Then make those as new candidates for search over the hyperparameter space.
+            - Linear Weighted Sum $\rightarrow$ $\text{arousal} = \alpha \cdot \text{energy} + (1 - \alpha) \cdot \text{loudness}$ ; treat $\alpha$ as a tunable hyperparameter.
+            - Power Interaction Product $\rightarrow$ $\text{arousal} = \text{energy}^\alpha \cdot \text{loudness}^\beta$ ; treat $\alpha$ and $\beta$ as tunable hyperparameters.
+            - Weighted Geometric Mean $\rightarrow$ $\text{arousal} = \text{energy}^\alpha \cdot \text{loudness}^{(1-\alpha)}$ ; treat $\alpha$ as a tunable hyperparameter.
+            - Euclidean Magnitude (L2 Norm) $\rightarrow$ $\text{arousal} = \sqrt{\alpha \cdot \text{energy}^2 + (1-\alpha) \cdot \text{loudness}^2}$ ; treat $\alpha$ as a tunable hyperparameter.
+            - Consider the First Principal Component (PCA PC1) from three and/or four variables combination from `[energy, loudness, tempo, danceability]` (*normalized*).
+            - rationale: 
+              - testing additive (linear).
+              - multiplicative/synergistic (power-law).
+              - scale-preserving multiplicative (weighted geometric).
+              - energy-norm (L2).
+              - unsupervised variance-maximizing (PCA PC1).
+              - systematically evaluates whether multi-feature fusion yields genuine affective signal gain over Spotify's single `energy` baseline (Panda et al., 2023; Vidas et al., 2026).
+          - evaluation flow for candidates:
+            - initialization:
+              ```
+              2D cartesius coordinates of Russel's circumplex emotion model:
+              - x-axis = valence (fixed across all arousal candidates).
+              - y-axis = arousal (candidate variable under evaluation).
+              - two types of 2D cartesius coordinates: data-driven 2D coordinates (origin at median of valence and arousal) and theoretical 2D coordinates (origin at (0.5, 0.5)).
+
+              expected_quadrant = {
+                  'happy':     [(True, True)],
+                  'energetic': [(True, True), (False, True)],
+                  'calm':      [(True, False)],
+                  'sad':       [(False, False)]
+              }
+
+              ideal_angle_target = {
+                  'happy':     ('pole', 45),
+                  'energetic': ('arc',  (45, 135)),
+                  'calm':      ('pole', -45),
+                  'sad':       ('pole', -135)
+              }
+
+              high_arousal_moods = ['happy', 'energetic']
+              low_arousal_moods  = ['calm', 'sad']
+              
+              two types of centroids per mood:
+              - mean
+              - median
+              ```
+              - rationale: 
+                - avoiding rigid intra-hemisphere ordinal rankings (both `calm > sad` and strict `energetic > happy`) prevents penalizing acoustically valid distributions—in Moodify.
+                - ambient `calm` naturally sits far below `sad` ballads in arousal.
+                - `energetic` semantically spans broad valences that can overlap with `happy`—defining `energetic` as an angular arc $[45^\circ, 135^\circ]$ reflects its true expected high-arousal zone ($y - y_0 \ge |x - x_0|$) so extreme-valence tracks (aggressive metal near $135^\circ$ or euphoric EDM near $45^\circ$) are not unfairly penalized by fixed `valence`.
+            - evaluation metrics:
+              - primary optimization metrics:
+                - properties:
+                  - 4 orthogonal, chance-adjusted pillars.
+                  - bounded in $[0, 1]$.
+                  - $0$ = random/uncalibrated baseline.
+                  - $1$ = ideal performance.
+                - $M_{\text{pol}}$ (Arousal Polarity Separation):
+                  - scope: 1D High vs Low.
+                  - method: Cliff's delta between `high_arousal_moods` (`happy`, `energetic`) and `low_arousal_moods` (`calm`, `sad`).
+                  - formula:
+                    $$M_{\text{pol}} = \max\!\left(0, \; \delta_{\text{cliff}}(\text{High}, \text{Low})\right)$$
+                    - $M_{\text{pol}}$ = arousal polarity separation score.
+                    - $\delta_{\text{cliff}}$ = Cliff's delta effect size between two groups.
+                    - $\text{High}$ = arousal values of `high_arousal_moods`.
+                    - $\text{Low}$ = arousal values of `low_arousal_moods`.
+                  - notes:
+                    - mathematically equivalent to $2 \cdot \text{AUC}_{\text{High vs Low}} - 1$, clipped at $0$.
+                      - $\text{AUC}_{\text{High vs Low}}$ = area under the ROC curve for separating High from Low using arousal.
+                    - distribution-free.
+                    - completely free from `valence` confounding.
+                - $M_{\text{sep}}$ (Multi-Class 4-Mood Separability):
+                  - scope: 1D, all 4 moods.
+                  - method: Kruskal-Wallis eta-squared effect size ($\eta^2_H$), clipped to $[0, 1]$.
+                  - formula:
+                    $$M_{\text{sep}} = \operatorname{clip}_{[0, 1]}\!\left(\eta^2_H\right), \quad \eta^2_H = \frac{H - k + 1}{N - k}$$
+                    - $M_{\text{sep}}$ = multi-class separability score.
+                    - $\eta^2_H$ = Kruskal-Wallis eta-squared effect size (distinct from $\epsilon^2_R = H / (N - 1)$).
+                    - $H$ = Kruskal-Wallis test statistic.
+                    - $k$ = number of mood classes (4).
+                    - $N$ = total number of samples.
+                  - notes:
+                    - captures full 4-class distributional separation, including `energetic` vs `happy` and `calm` vs `sad`, in whichever acoustic direction naturally occurs.
+                    - does not double-count polarity.
+                    - does not impose a rigid `calm > sad` ordering.
+                - $M_{\text{geom}}$ (Chance-Corrected Radius-Weighted Cosine Angular Alignment):
+                  - scope: 2D circumplex.
+                  - step 1, angular distance:
+                    - for each sample $i$ in mood $c$, define the circular angular distance $\Delta\theta_i$ to its target.
+                    - for the `energetic` arc: $\Delta\theta_i = 0^\circ$ if $\theta_i \in [45^\circ, 135^\circ]$.
+                    - otherwise: shortest circular distance to the target pole or nearest arc boundary.
+                    - $\theta_i$ = angle of sample $i$ in the 2D circumplex.
+                  - step 2, radius of each sample:
+                    $$r_i = \sqrt{(x_i - x_0)^2 + (y_i - y_0)^2}$$
+                    - $r_i$ = distance of sample $i$ from the origin.
+                    - $x_i$ = `valence` of sample $i$.
+                    - $y_i$ = candidate `arousal` of sample $i$.
+                    - $(x_0, y_0)$ = origin of the 2D coordinates (median or $(0.5, 0.5)$).
+                  - step 3, radius-weighted cosine alignment per mood:
+                    $$A_c = \frac{\sum_{i \in c} r_i \cdot \cos(\Delta\theta_i)}{\sum_{i \in c} r_i}$$
+                    - $A_c$ = alignment score of mood $c$.
+                    - $i \in c$ = every sample belonging to mood $c$.
+                    - $r_i$ = radius weight of sample $i$.
+                    - $\Delta\theta_i$ = angular distance of sample $i$ to its target.
+                  - step 4, chance correction and averaging:
+                    $$M_{\text{geom}} = \frac{1}{4}\sum_{c \in \mathcal{C}} \max\!\left(0, \; \frac{A_c - b_c}{1 - b_c}\right)$$
+                    - $M_{\text{geom}}$ = geometric alignment score.
+                    - $\mathcal{C}$ = set of 4 moods.
+                    - $A_c$ = alignment score of mood $c$.
+                    - $b_c$ = exact uniform-angle (random) baseline of mood $c$.
+                  - baseline values:
+                    - point poles: $b_{\text{happy}} = b_{\text{calm}} = b_{\text{sad}} = 0$.
+                    - $90^\circ$-wide arc $[45^\circ, 135^\circ]$:
+                      $$b_{\text{energetic}} = \frac{\pi/2 + 2\int_0^{3\pi/4}\cos u\,du}{2\pi} = \frac{1}{4} + \frac{\sqrt{2}}{2\pi} \approx 0.4751$$
+                      - $b_{\text{energetic}}$ = exact random expectation for the `energetic` arc.
+                      - $u$ = angular distance from the nearest arc boundary (integration variable).
+                      - $\pi/2$ = width of the arc in radians.
+                      - $3\pi/4$ = largest possible distance outside the arc.
+                  - notes:
+                    - replaces raw `1 - CircularMAE/180°`.
+                    - calibrates all four moods (mixed point-pole and angular-arc targets) to an identical $0.0$ random baseline and $1.0$ ideal ceiling.
+                    - $r_i$ weighting suppresses $180^\circ$ angular singularity spikes near the origin.
+                - $M_{\text{cal}}$ (FIS Scale Calibration Readiness):
+                  - scope: domain $[0, 1]$ alignment.
+                  - method: proximity of the empirical optimal Youden threshold to the theoretical midpoint $0.5$.
+                  - formula:
+                    $$M_{\text{cal}} = \max\!\left(0, \; 1 - 2 \cdot \left|\tau^*_{\text{Youden}} - 0.5\right|\right)$$
+                    - $M_{\text{cal}}$ = scale calibration score.
+                    - $\tau^*_{\text{Youden}}$ = arousal threshold that maximizes $\text{TPR} - \text{FPR}$ for High vs Low arousal.
+                    - $\text{TPR}$ = true positive rate.
+                    - $\text{FPR}$ = false positive rate.
+                    - $0.5$ = theoretical midpoint.
+                  - notes:
+                    - ensures the engineered arousal distribution is well-centered in $[0, 1]$, not collapsed toward $0$ or $1$.
+                    - keeps theoretical fuzzy membership partitions balanced.
+              - diagnostic and descriptive reporting metrics:
+                - role:
+                  - reported in EDA/paper tables for full interpretability.
+                  - excluded from direct composite aggregation to prevent valence confounding or double-counting.
+                - Arousal-Hemisphere Informedness:
+                  - formula:
+                    $$M_{\text{hemi}} = \max(0, \; 2 \cdot \text{BalAcc}_{\text{arousal-hemi}} - 1)$$
+                    - $M_{\text{hemi}}$ = arousal-hemisphere informedness score.
+                    - $\text{BalAcc}_{\text{arousal-hemi}}$ = balanced accuracy of the arousal-axis threshold.
+                  - evaluates pure 1D arousal-axis threshold accuracy:
+                    - `arousal >= y_0` for `happy`/`energetic`.
+                    - `arousal < y_0` for `calm`/`sad`.
+                    - `y_0` = arousal value of the origin.
+                  - uniform 50% chance baseline across all 4 moods.
+                - 2D expected quadrant performance (observed samples):
+                  - Per-Mood Hit Rate.
+                  - Balanced Accuracy.
+                  - Chance-Corrected Quadrant Skill:
+                    $$\text{Skill}_{\text{quad}} = \frac{1}{4}\sum_c \max\!\left(0, \; \frac{\text{Acc}_c - p_c}{1 - p_c}\right)$$
+                    - $\text{Skill}_{\text{quad}}$ = chance-corrected quadrant skill.
+                    - $c$ = mood class.
+                    - $\text{Acc}_c$ = quadrant hit rate of mood $c$.
+                    - $p_c$ = chance hit rate of mood $c$ ($p_{\text{energetic}} = 0.50$, $p_{\text{other}} = 0.25$).
+                  - reported under both data-driven and theoretical coordinates.
+                - 2D expected quadrant performance (centroids):
+                  - number of mood centroids inside expected quadrants ($n/4$).
+                    - $n$ = number of centroids in their expected quadrant.
+                    - $4$ = total number of moods.
+                  - computed for both mean and median centroids.
+                  - under both data-driven and theoretical coordinates.
+                - circular angular error diagnostics:
+                  - sample-level and centroid-level Circular MAE and Circular MedAE.
+                  - unit: degrees.
+                  - measured against `ideal_angle_target` poles/arc.
+                  - purpose: intuitive geometric reporting.
+                - pairwise Cliff's delta ($\delta$) matrix:
+                  - covers all 6 mood pairs (`energetic` vs `happy`, `happy` vs `sad`, `sad` vs `calm`, etc.).
+                  - empirically characterizes intra-hemisphere and cross-hemisphere arousal ordering.
+                  - does not impose rigid theoretical rank assumptions.
+              - rationale: decomposing evaluation into four orthogonal, chance-adjusted primary pillars resolves five weaknesses of naive additive scoring.
+                - eliminates `calm` fixed-valence ceiling effects (~10.7%).
+                - fixes origin singularity and mixed pole/arc chance-baseline asymmetry via exact analytical correction:
+                  $$b_{\text{energetic}} = \frac{1}{4} + \frac{\sqrt{2}}{2\pi}$$
+                  - $b_{\text{energetic}}$ = random baseline of the `energetic` arc.
+                - eliminates Spearman–Cliff collinearity/double-counting.
+                - drops unsupported intra-hemisphere rank assumptions (`calm > sad` or strict `energetic > happy`).
+                - explicitly decouples intrinsic rank quality ($M_{\text{pol}}, M_{\text{sep}}$) from $[0, 1]$ FIS scale calibration ($M_{\text{cal}}$).
+            - hyperparameter tuning guide:
+              - score notation summary:
+                - $S_1$ = Stage 1 partial composite score (3 threshold-free pillars: rank-invariant $M_{\text{pol}}, M_{\text{sep}}$ and location-centered $M_{\text{geom, data}}$).
+                - $S_2$ = Stage 2 full composite score (all 4 pillars: $M_{\text{pol}}, M_{\text{sep}}, M_{\text{geom, theo}}, M_{\text{cal}}$).
+                - $S$ = final composite score ($S = S_2$).
+              - goal:
+                - maximize the final non-compensatory geometric composite score $S = S_2 \in [0, 1]$.
+                - method: Weighted Geometric Mean, following OECD/JRC composite indicator best practice (Nardo et al., 2008).
+                - formula:
+                  $$S = S_2 = \prod_{j \in \{\text{pol, sep, geom, cal}\}} \left(M_j + \varepsilon\right)^{w_j}, \quad \sum w_j = 1, \quad \varepsilon = 10^{-6}$$
+                  - $S$ ($= S_2$) = final Stage 2 full geometric composite score (using theoretical-origin $M_{\text{geom, theo}}$).
+                  - $j$ = index of the pillar (pol, sep, geom, cal).
+                  - $M_j$ = score of pillar $j$.
+                  - $w_j$ = weight of pillar $j$.
+                  - $\varepsilon$ = small constant to avoid a zero product.
+              - weighting and robustness protocol:
+                - primary weighting:
+                  - equal weights ($w_j = 0.25$).
+                  - serves as an objective, uninformative prior once all four pillars are orthogonal and aligned to a common $[0, 1]$ skill scale.
+                - robustness verification:
+                  - Weight Sensitivity Analysis (Dirichlet/simplex weight sweep + Leave-One-Metric-Out ablation).
+                  - optional objective CRITIC weighting / Pareto-front inspection across $(M_{\text{pol}}, M_{\text{geom}}, M_{\text{cal}})$.
+                  - goal: verify that the winning arousal candidate is rank-stable, not an artifact of arbitrary weights.
+              - two-stage selection and calibration protocol:
+                - why two stages instead of single-stage tuning:
+                  - optimizing directly on full $S_2$ mixes two distinct problems: finding which audio features carry the strongest affective signal, and centering the resulting scale around $0.5$ for FIS.
+                  - raw `loudness` has silence outliers down to `-60` dB, pushing its post-scaling threshold to $\tau^*_{\text{Youden}} \approx 0.78$ ($M_{\text{cal}} \approx 0.45$); under single-stage $S_2$ tuning, any candidate that blends `loudness` gets penalized on $M_{\text{cal}}$, causing optimizers (e.g., linear sum or L2) to discard `loudness` ($\alpha = 1.0$) due to scale skew rather than lack of affective signal.
+                  - in power interaction ($\text{energy}^\alpha \cdot \text{loudness}^\beta$), the ratio $\alpha : \beta$ controls relative feature contribution while the sum $\alpha + \beta$ controls distribution compression toward $0$; staging decouples feature weighting from scale shape.
+                  - calibrating only once on the Stage 1 winner also avoids recomputing ROC/Youden calibration at every hyperparameter grid point.
+                - stage 1 (threshold-free signal-quality fusion selection):
+                  - compare single features, pairwise fusions, and PCA PC1 on the training sample using rank-invariant pillars ($M_{\text{pol}}, M_{\text{sep}}$) and location-centered $M_{\text{geom, data}}$ (centered at sample medians rather than $(0.5, 0.5)$; invariant to location shifts, though still sensitive to arousal spread and distribution shape relative to `valence`).
+                  - stage 1 selection score:
+                    $$S_1 = \left[\left(M_{\text{pol}} + \varepsilon\right)\left(M_{\text{sep}} + \varepsilon\right)\left(M_{\text{geom, data}} + \varepsilon\right)\right]^{1/3}$$
+                    - $S_1$ = Stage 1 threshold-free signal quality score.
+                    - $M_{\text{pol}}$ = arousal polarity separation (Cliff's delta).
+                    - $M_{\text{sep}}$ = multi-class 4-mood separability (Kruskal-Wallis $\eta^2_H$).
+                    - $M_{\text{geom, data}}$ = chance-corrected 2D angular alignment around data-driven median origin.
+                    - $\varepsilon$ = small constant ($10^{-6}$) to avoid a zero product.
+                  - goal: isolate whether multi-feature fusion genuinely adds affective information over single `energy` without being distorted by scale shifts.
+                - stage 2 (monotonic FIS scale calibration and final $S_2$ verification):
+                  - evaluate the full 4-pillar $S_2$, combining $M_{\text{pol}}$, $M_{\text{sep}}$, $M_{\text{cal}}$, and theoretical-coordinate $M_{\text{geom, theo}}$ (centered at $(0.5, 0.5)$).
+                  - if the Stage 1 winner has a skewed decision threshold ($\tau^*_{\text{Youden}} \ne 0.5$ on the training split), apply a closed-form strictly monotonic power calibration fitted on the training split only:
+                    $$a_{\text{cal}} = a^\kappa, \quad \kappa = \frac{\ln(0.5)}{\ln(\tau^*_{\text{train}})}$$
+                    - $a_{\text{cal}}$ = calibrated arousal value in $[0, 1]$.
+                    - $a$ = raw Stage 1 arousal value in $[0, 1]$.
+                    - $\kappa$ = monotonic calibration exponent such that $(\tau^*_{\text{train}})^\kappa = 0.5$ (distinct from mood-vs-texture weight $\gamma$).
+                    - $\tau^*_{\text{train}}$ = optimal High-vs-Low Youden threshold ($\tau^*_{\text{Youden}}$) fitted on the training split.
+                  - alternatively, pair with quantile-aligned MF boundaries in the FIS layer.
+                  - because $a^\kappa$ is strictly increasing on $[0, 1]$, it centers the threshold near $0.5$ (lifting $M_{\text{cal}} \to 1$) while leaving rank-based $M_{\text{pol}}$ and $M_{\text{sep}}$ mathematically unchanged.
+                  - reporting note: since Stage 2 calibrates only the Stage 1 winner rather than every baseline, its $M_{\text{cal}}$ advantage over uncalibrated candidates in final $S_2$ tables should be interpreted with that asymmetry in mind.
+              - rationale:
+                - geometric aggregation is partially non-compensatory, so a skewed or poorly aligned candidate cannot hide failure behind high rank scores.
+                - separating stage 1 (signal quality) from stage 2 (scale calibration) prevents scale skew (e.g., `loudness` compression) and power-law exponents ($\alpha + \beta$) from confounding feature importance with distribution shape, while keeping hyperparameter search fast and clean.
+              - search space per candidate:
+                - linear weighted sum:
+                  - $\alpha \in [0.0, 1.0]$ with step $0.05$.
+                  - fine-tuning: local fine-grid around best $\alpha^*$.
+                    - e.g., $[\alpha^* - 0.05, \alpha^* + 0.05]$ with step $0.01$, clipped to $[0.0, 1.0]$.
+                - power interaction product:
+                  - $\alpha \in [0.0, 3.0]$ with step $0.5$.
+                  - $\beta \in [0.0, 3.0]$ with step $0.5$.
+                  - constraint: skip $(\alpha, \beta) = (0.0, 0.0)$ (require $\alpha + \beta > 0$), since $\text{energy}^0 \cdot \text{loudness}^0 = 1$ produces a constant output and causes division by zero in Min-Max scaling.
+                  - post-scaling:
+                    - apply Min-Max scaling to $[0, 1]$ after multiplication.
+                    - critical for theoretical 2D coordinates where axis = $0.5$.
+                    - monitor $M_{\text{cal}}$, since large $\alpha + \beta$ compresses values toward $0$.
+                  - fine-tuning: local fine-grid around best $(\alpha^*, \beta^*)$.
+                    - e.g., $\pm 0.5$ with step $0.1$, clipped to $[0.0, 3.0]$.
+                - weighted geometric mean:
+                  - $\alpha \in [0.0, 1.0]$ with step $0.05$.
+                  - output is naturally bounded in $[0, 1]$ because $\alpha + (1-\alpha) = 1$, so no extra post-scaling is needed.
+                    - $\alpha$ = weight of `energy`.
+                    - $1-\alpha$ = weight of `loudness`.
+                  - fine-tuning: local fine-grid around best $\alpha^*$.
+                    - e.g., $[\alpha^* - 0.05, \alpha^* + 0.05]$ with step $0.01$, clipped to $[0.0, 1.0]$.
+                - euclidean magnitude (L2 norm):
+                  - $\alpha \in [0.0, 1.0]$ with step $0.05$.
+                  - output is naturally bounded in $[0, 1]$, so no post-scaling is needed.
+                  - fine-tuning: local fine-grid around best $\alpha^*$.
+                    - e.g., $[\alpha^* - 0.05, \alpha^* + 0.05]$ with step $0.01$, clipped to $[0.0, 1.0]$.
+                - first principal component (PCA PC1 baseline):
+                  - unsupervised, no hyperparameter tuning.
+                  - fit:
+                    - use standardized/normalized 3-feature and/or 4-feature combinations from `[energy, loudness, tempo, danceability]`.
+                    - training split only.
+                  - sign check (PCA sign is arbitrary):
+                    - verify PC1 orientation using Cliff's delta between `high_arousal_moods` and `low_arousal_moods`.
+                    - if $\delta < 0$, multiply PC1 by $-1$.
+                  - scaling:
+                    - apply Min-Max scaling to $[0, 1]$, fitted on the train split.
+                    - allows fair evaluation under both data-driven and theoretical coordinates alongside the pairwise-fusion candidates.
+    - take a note on determining which features should be used and which feature should be excluded for system.
+      - retained for Mood Profiling FIS:
+        - `valence`.
+        - `arousal` (engineered).
+        - `acousticness`.
+        - `danceability`.
+      - retained for Texture Music Index FIS:
+        - `acousticness`.
+        - `instrumentalness`.
+        - `liveness`.
+      - excluded from FIS inputs:
+        - `duration (ms)` and `spec_rate`: low affective separability and non-emotional metadata.
+        - raw `loudness`: strongly collinear with `energy`/`arousal`, causing rule explosion.
+        - `speechiness`: extreme right-skew/low mood separability, reserved only for optional sensitivity check.
+        - raw `tempo`: weak standalone mood separability ($\eta^2_H \approx 0.078$); evaluated during arousal candidate fusion/ablation rather than adding a 5th FIS dimension.
+          - $\eta^2_H$ = Kruskal-Wallis eta-squared effect size.
+      - retained as metadata / ground truth:
+        - `song_uri`: track identification and Spotify playback integration.
+        - `mood`: offline evaluation only, never fed into inference.
+  - Pre-processing:
+    - data splitting (leakage prevention):
+      - perform stratified 80/20 train/test split by `mood`.
+      - split is done before fitting any of:
+        - winsorization percentiles.
+        - scalers.
+        - PCA transformers.
+        - arousal hyperparameters.
+        - fuzzy membership function boundaries.
+      - rationale: ensures offline evaluation of FIS mood profiling and recommender generalization on the 20% test split is strictly free of distribution leakage.
+    - handle outliers:
+      - `tempo == 0`:
+        - exclude these tracks (physically invalid BPM detection artifact).
+        - upper values up to ~245 BPM are musically valid and retained.
+      - `tempo` winsorization:
+        - lower-cap values below the training 1st percentile ($P_1 \approx 63.3$ BPM).
+      - `loudness` lower-tail check:
+        - verify winsorization sensitivity, e.g., capping extreme silence artifacts below $P_1 \approx -33.1$ dB before Min-Max scaling.
+        - reason: rare `-60` dB values compress 50% of normal tracks into a narrow `[0.73, 0.83]` band.
+        - $P_1$ = 1st percentile of the training data.
+      - rationale: removes impossible measurement artifacts and mitigates extreme lower-tail compression without discarding legitimate high-energy or fast-tempo musical genres.
+    - feature scaling:
+      - fit Min-Max scalers on the training split for `tempo` and `loudness` (plus any post-scaling/calibration transformer for `arousal`).
+      - apply to the test split.
+      - persist fitted scalers (`.pkl`) and preprocessing metadata (`preprocessing_metadata.json`) to `artifacts/scalers/` for consistent inference in the Streamlit application, and export preprocessed splits to `data/processed/`.
+      - rationale: aligns all FIS input universes onto a unified $[0, 1]$ domain required by standardized membership functions, with identical feature transformations at deployment time.
+    - feature creation:
+      - compute engineered `arousal` using the optimal candidate selected from EDA on the training split.
+      - add monotonic calibration if required in Stage 2.
+      - rationale: consolidates strongly collinear dynamic intensity cues into a single circumplex-aligned axis instead of feeding redundant features into fuzzy rules.
+    - feature selection:
+      - drop unused columns:
+        - `Unnamed: 0`, `Unnamed: 0.1`, `labels`.
+        - `duration (ms)`, `spec_rate`.
+        - raw `loudness` and unused candidate columns.
+      - keep FIS inputs, `mood`, and `song_uri`.
+      - rationale: reduces memory footprint across ~278k tracks and keeps a clean schema between offline training notebooks and the production Streamlit app.
+  - Backbone Development:
+    - Fuzzy Inference System Development:
+      - architectural rationale:
+        - the AI reasoning backbone is decoupled into two specialized fuzzy engines instead of one monolithic 7-input FIS:
+          - Mood Profiling FIS (4 inputs).
+          - Texture Music Index FIS (3 inputs).
+        - prevents combinatorial rule explosion ($3^7 = 2,187$ rules vs tractable compact rule sets).
+          - $3$ = number of linguistic terms per input.
+          - $7$ = number of inputs in a monolithic FIS.
+        - preserves semantic orthogonality between emotion and sound production (enables "calm + synthetic" or "energetic + organic").
+        - keeps every rule human-auditable for explainable recommendations.
+      - Fuzzy Engine for Mood Profiling:
+        - input design:
+          - variables = `[valence, arousal, acousticness, danceability]`.
+          - rationale:
+            - `valence` and `arousal` establish Russell's 2D circumplex geometry.
+            - `acousticness` empirically disambiguates `calm` vs `sad` in the low-valence/low-arousal region (compensating for Spotify's low-valence bias on calm acoustic/ambient tracks, Vidas et al., 2026).
+            - `acousticness` also separates organic from electronic intensity.
+            - `danceability` separates upbeat/groovy `happy` from aggressive/tense `energetic` tracks.
+            - `danceability` also distinguishes rhythmic melancholy from still ambient tracks.
+          - linguistic variable design for each input variable:
+            - `valence` = `[low, medium, high]`.
+            - `arousal` = `[low, medium, high]`.
+            - `acousticness` = `[low, medium, high]`.
+            - `danceability` = `[low, medium, high]`.
+            - rationale: 3 linguistic terms per input balance expressiveness at quadrant boundaries against rule-base compactness (maximum $3^4 = 81$ combinations, curated into a transparent domain-grounded rule set).
+              - $3$ = number of linguistic terms per input.
+              - $4$ = number of inputs.
+          - membership functions design:
+            - type: data-driven quantile-anchored hybrid `trapmf`–`trimf`–`trapmf`.
+            - fitted on the training split using `(p25, p50, p75)`:
+              - `low`: trapezoidal `[0.0, 0.0, p25, p50]`.
+              - `medium`: triangular `[p25, p50, p75]`.
+              - `high`: trapezoidal `[p50, p75, 1.0, 1.0]`.
+              - `p25`, `p50`, `p75` = 25th, 50th, and 75th percentiles of the training data.
+            - circumplex-aligned variant:
+              - anchor `p50 = 0.5` for calibrated `valence` and `arousal`.
+              - keep empirical `p25` and `p75` shoulders.
+              - compared against pure empirical quantiles and uniform theoretical partitions in ablation.
+            - anchor validity guard:
+              - validate strict ordering $0 < p_{25} < p_{50} < p_{75} < 1$ on the training split (and $p_{25} < 0.5 < p_{75}$ for the circumplex-aligned `p50 = 0.5` variant) to prevent degenerate zero-width triangles or division by zero.
+            - rationale:
+              - satisfies the strong Ruspini fuzzy partition property:
+                $$\mu_{\text{low}}(x) + \mu_{\text{medium}}(x) + \mu_{\text{high}}(x) = 1, \quad \forall x \in [0, 1]$$
+                - $x$ = crisp input value.
+                - $\mu_{\text{low}}(x)$ = membership degree of $x$ in `low`.
+                - $\mu_{\text{medium}}(x)$ = membership degree of $x$ in `medium`.
+                - $\mu_{\text{high}}(x)$ = membership degree of $x$ in `high`.
+              - guarantees zero coverage gaps (no dead zones).
+              - gives smooth transitions across mood boundaries.
+              - robust against non-uniform Spotify feature distributions.
+        - rules definition:
+          - multi-channel IF-THEN rule base with 4 parallel mood consequents (`happy`, `energetic`, `calm`, `sad`), structured in three tiers (`56` curated rules total: `10` happy, `12` energetic, `14` calm, `20` sad; compact compared to `81 x 4 = 324` full 4-channel cells or `3^7 = 2,187` monolithic rules).
+          - tier 1 (Russell circumplex core and suppression rules):
+            - direct `valence` $\times$ `arousal` mappings covering the four core quadrants plus low-membership suppression anchors (e.g., `low valence -> low happy`, `low arousal -> low energetic`, `high arousal -> low calm/sad`).
+          - tier 2 (empirical disambiguation rules):
+            - `acousticness` and `danceability` refinement rules resolving high-overlap zones (`calm` vs `sad` and `happy` vs `energetic`).
+            - `low arousal AND high acousticness AND low/high valence -> high calm`.
+            - `low valence AND low/med arousal AND medium acousticness -> high sad`.
+            - `high valence AND med arousal AND high danceability -> high happy`.
+            - `high arousal AND low acousticness AND low/med valence -> high energetic`.
+          - tier 3 (boundary and neutral-zone closure rules):
+            - explicit `medium` and `low` rules covering all intermediate boundary combinations (`arousal = medium`, `acousticness = medium`, `valence = medium`) so no input cell falls through to a fallback value.
+          - completeness and consistency verification:
+            - every mood channel (`happy`, `energetic`, `calm`, `sad`) includes rules across all three output levels (`low`, `medium`, `high`), preventing constant-value collapse in Sugeno and zero-denominator errors.
+            - exhaustive automated audit over all $3^4 = 81$ extreme input cells (`{low, medium, high}^4`) verifies `81/81` (100%) coverage, `0` hard conflicts (`high` + `low`), and `0` soft overlaps per channel; combined with strong Ruspini input partitions ($\max_t \mu_t(x) \ge 0.5$), this mathematically guarantees zero dead zones and zero fallback across $[0, 1]^4$.
+          - inference operators:
+            - `AND`: `min` t-norm (algebraic product tested in ablation).
+            - rule aggregation: `max` s-norm per output linguistic label (`low`, `medium`, `high`), applied consistently before both Mamdani centroid and Sugeno singleton weighted-average defuzzification.
+          - rationale: pairing universal psychological core rules with EDA disambiguation and neutral-zone closure preserves human auditability while guaranteeing complete, conflict-free coverage across the entire 4D input space.
+        - defuzzification method:
+          - mamdani:
+            - centroid (center of gravity) defuzzification.
+            - over linguistic output membership functions (`low`, `medium`, `high` on $[0, 1]$) for each of the 4 mood channels.
+          - sugeno:
+            - zero-order Takagi-Sugeno weighted-average defuzzification.
+            - crisp singleton consequents per mood channel (e.g., `low = 0.15`, `medium = 0.50`, `high = 0.85` or `{0.0, 0.5, 1.0}`).
+          - rationale: implementing both architectures on the exact same antecedents and rule structure enables a rigorous controlled benchmark of semantic fidelity vs batch inference speed across ~278k tracks.
+        - output design:
+          - variable = 4D continuous vector of mood membership degrees:
+            $$\mathbf{v}_{\text{mood}} = [\mu_{\text{happy}}, \mu_{\text{energetic}}, \mu_{\text{calm}}, \mu_{\text{sad}}] \in [0, 1]^4$$
+            - $\mathbf{v}_{\text{mood}}$ = mood vector of a track.
+            - $\mu_{\text{happy}}$ = membership degree of `happy`.
+            - $\mu_{\text{energetic}}$ = membership degree of `energetic`.
+            - $\mu_{\text{calm}}$ = membership degree of `calm`.
+            - $\mu_{\text{sad}}$ = membership degree of `sad`.
+          - rationale:
+            - collapsing four emotions into a 1D scalar (as in Azkarayan, 2024) loses multi-dimensional nuance.
+            - crisp argmax class labels discard blended affect (e.g., bittersweet = moderate `sad` + moderate `calm`, or euphoric dance = high `happy` + high `energetic`).
+            - a 4D fuzzy membership vector represents partial, overlapping moods natively.
+            - maps 1-to-1 to the user's 4 mood sliders for cosine matching and Iso-Principle interpolation.
+          - linguistic variable design for each output channel ($\mu_c \in [0, 1]$, where $c$ = mood channel):
+            - `low`: Mamdani `trapmf [0.0, 0.0, 0.2, 0.45]` / Sugeno singleton `0.15`.
+            - `medium`: Mamdani `trimf [0.25, 0.5, 0.75]` / Sugeno singleton `0.50`.
+            - `high`: Mamdani `trapmf [0.55, 0.8, 1.0, 1.0]` / Sugeno singleton `0.85`.
+        - output quality evaluation:
+          - channel-wise separability:
+            - Kruskal-Wallis $\eta^2_H$ and Dunn's post-hoc pairwise test.
+            - verify that each channel $\mu_c$ achieves its highest distribution on ground-truth mood class $c$.
+          - discriminative alignment (test split):
+            - top-1 argmax Balanced Accuracy and Macro F1.
+            - top-2 hit rate (captures legitimate blended moods).
+            - One-vs-Rest ROC-AUC per mood channel.
+          - soft-profile calibration:
+            - normalized Brier score / multi-class log-loss.
+            - assesses how well relative vector magnitudes reflect empirical class probabilities.
+          - Mamdani vs Sugeno fidelity and scalability:
+            - channel-wise Spearman/Pearson correlation.
+            - Mean Absolute Difference (MAD).
+            - batch inference wall-clock runtime and memory footprint over ~278k tracks.
+      - Fuzzy Engine for Texture Music Index:
+        - input design:
+          - variables = `[acousticness, instrumentalness, liveness]`.
+          - rationale:
+            - captures acoustic-to-electronic production texture while remaining decoupled from `valence` and `arousal`.
+            - `acousticness`: primary timbral anchor (unplugged/natural instruments vs synthesized/electronic production).
+            - `liveness`: natural room/live-performance acoustics vs sterile studio synthesis.
+            - `instrumentalness`: interacts with `acousticness` to distinguish pure organic instrumentals (classical/solo acoustic) from pure synthetic soundscapes (EDM/synthwave/ambient electronics).
+            - leverages informative Spotify features otherwise unused by the Mood Profiling engine.
+          - linguistic variable design for each input variable:
+            - `acousticness` = `[low, medium, high]`.
+            - `instrumentalness` = `[low, medium, high]`.
+            - `liveness` = `[low, medium, high]`.
+          - membership functions design:
+            - `acousticness`: data-driven Ruspini `trapmf`–`trimf`–`trapmf` anchored on training quantiles `(p25, p50, p75)`.
+            - `instrumentalness` (domain-aware Ruspini anchors at `(0.05, 0.35, 0.75)`):
+              - `low` `[0.0, 0.0, 0.05, 0.35]`.
+              - `medium` `[0.05, 0.35, 0.75]`.
+              - `high` `[0.35, 0.75, 1.0, 1.0]`.
+            - `liveness` (domain-aware Ruspini anchors at `(0.12, 0.30, 0.70)`):
+              - `low` `[0.0, 0.0, 0.12, 0.30]`.
+              - `medium` `[0.12, 0.30, 0.70]`.
+              - `high` `[0.30, 0.70, 1.0, 1.0]`.
+            - verified against Spotify API semantics:
+              - `instrumentalness > 0.5` indicates instrumental confidence.
+              - `liveness > 0.8` indicates strong live-performance likelihood.
+            - rationale:
+              - extreme zero-inflation in `instrumentalness` (`p25 = 0.000`, `p50 = 0.001`).
+              - strong right-skew in `liveness` (`p50 = 0.121`, `p75 = 0.227`).
+              - naive `(p25, p50, p75)` partitioning would produce degenerate near-zero triangles on `instrumentalness`.
+              - combining quantile awareness with Spotify domain thresholds prevents collapsed membership sets while preserving full $[0, 1]$ coverage.
+        - rules definition:
+          - complete 27-rule ($3^3$) IF-THEN rule table.
+            - $3^3$ = 3 linguistic terms across 3 inputs.
+          - maps `(acousticness, instrumentalness, liveness)` to 5 ordered texture output levels: `very_organic`, `organic`, `hybrid`, `synthetic`, `very_synthetic`.
+          - representative anchor rules:
+            - `high acousticness AND (high liveness OR high instrumentalness) -> very_organic`.
+            - `high acousticness AND low/med liveness AND low/med instrumentalness -> organic`.
+            - `medium acousticness AND low/med liveness -> hybrid` (shifted toward `organic` when `high liveness`).
+            - `low acousticness AND low liveness AND low/med instrumentalness -> synthetic` (modern studio-produced pop/electronic vocal).
+            - `low acousticness AND low liveness AND high instrumentalness -> very_synthetic` (purely electronic/synthesized soundscapes such as EDM, synthwave, techno).
+            - `low acousticness AND high liveness -> hybrid` (live-recorded amplified/electronic performance retains organic spatial cues).
+        - rules justification:
+          - musicological and acoustic production grounding:
+            - perceived organicness arises from acoustic sound generation (`acousticness`) and unquantized live spatial ambiance (`liveness`).
+            - perceived syntheticness peaks when studio-processed non-acoustic timbre (`low acousticness`, `low liveness`) is combined with purely electronic instrumentation (`high instrumentalness`) rather than human vocals.
+          - a complete $3^3$ rule base guarantees 100% firing coverage across the entire 3D input cube without fallback hacks.
+        - output design:
+          - variable = continuous scalar $T_{\text{track}} \in [0, 1]$.
+            - $T_{\text{track}}$ = texture index of a track.
+          - interpretation:
+            - output $\to 1$ = more synthetic.
+            - output $\to 0$ = more organic.
+            - output $\approx 0.5$ = hybrid electro-acoustic.
+          - rationale:
+            - gives listeners an independent timbral/production control dimension orthogonal to emotion.
+            - e.g., a user seeking "calm" music can distinguish an acoustic solo piano piece at $T \approx 0.1$ from a synthetic ambient pad at $T \approx 0.85$.
+          - linguistic variable design for output variable ($T \in [0, 1]$):
+            - `very_organic`: Mamdani `trapmf [0.0, 0.0, 0.10, 0.25]` / Sugeno singleton `0.10`.
+            - `organic`: Mamdani `trimf [0.10, 0.30, 0.50]` / Sugeno singleton `0.30`.
+            - `hybrid`: Mamdani `trimf [0.30, 0.50, 0.70]` / Sugeno singleton `0.50`.
+            - `synthetic`: Mamdani `trimf [0.50, 0.70, 0.90]` / Sugeno singleton `0.70`.
+            - `very_synthetic`: Mamdani `trapmf [0.75, 0.90, 1.0, 1.0]` / Sugeno singleton `0.90`.
+        - defuzzification method:
+          - mamdani: centroid defuzzification over the 5 linguistic texture output sets.
+          - sugeno: zero-order Sugeno weighted-average defuzzification over the 5 crisp singletons.
+        - output quality evaluation:
+          - monotonic sanity alignment:
+            - strong negative Spearman correlation with `acousticness` (verifies primary physical anchoring).
+            - non-trivial variance explained by `liveness` and `instrumentalness` (proves the index adds nuance beyond raw `1 - acousticness`).
+          - distributional coverage:
+            - histogram spread and Shannon entropy across $[0, 1]$.
+            - verify well-populated organic, hybrid, and synthetic regimes without collapse.
+          - mood–texture orthogonality check:
+            - correlation matrix between $T_{\text{track}}$ and the 4D mood vector $\mathbf{v}_{\text{mood}}$.
+            - verify that each mood still spans usable organic-to-synthetic variation.
+          - qualitative track audit:
+            - inspect top-10 lowest-$T$ (most organic) and top-10 highest-$T$ (most synthetic) tracks via Spotify URI metadata.
+          - Mamdani vs Sugeno fidelity and runtime:
+            - Spearman correlation, MAD, and batch execution time across ~278k tracks.
+          - artifact persistence:
+            - export pre-computed full-catalog fuzzy profiles (`catalog_fuzzy_profiles.csv`) and FIS configuration (`fis_config.json`) to `artifacts/fis/` for low-latency Streamlit retrieval.
+            - export ablation evaluation tables (`tables/*.csv`), figures (`figures/*.png`), and summary JSON files to `artifacts/evaluation/`.
+    - Recommender System Flow:
+      - user input:
+        - current moods:
+          - sliders per four moods $\mathbf{m}_{\text{start}} \in [0, 1]^4$.
+          - zero-vector guard: require $\|\mathbf{m}_{\text{start}}\|_2 > 0$.
+        - target moods (optional, for mood transition feature / Iso-Principle):
+          - sliders per four moods $\mathbf{m}_{\text{target}} \in [0, 1]^4$.
+          - zero-vector guard: require $\|\mathbf{m}_{\text{target}}\|_2 > 0$ when transition mode is active (together with $\|\mathbf{m}_{\text{start}}\|_2 > 0$, this guarantees $\|\mathbf{m}^{(t)}\|_2 > 0$ for every non-negative waypoint $t$).
+        - texture music index (optional additional preference):
+          - slider of texture index preference $T_{\text{pref}} \in [0, 1]$.
+          - optional start/target texture pair in transition mode.
+        - playlist settings:
+          - playlist length $N$ (e.g., $N \in [5, 20]$ tracks).
+          - optional mood-vs-texture weight $\gamma \in [0, 1]$.
+      - recommendation mode:
+        - static mode:
+          - definition:
+            - target of emotion evaluation is `current moods` ($\mathbf{m}_{\text{user}} = \mathbf{m}_{\text{start}}$).
+            - rank top-$N$ tracks across the pre-computed fuzzy catalog.
+          - without texture music index:
+            $$\text{Score}(i) = \text{CosineSimilarity}\!\left(\mathbf{m}_{\text{user}}, \mathbf{v}_{\text{mood}, i}\right) = \frac{\mathbf{m}_{\text{user}} \cdot \mathbf{v}_{\text{mood}, i}}{\|\mathbf{m}_{\text{user}}\|_2 \, \|\mathbf{v}_{\text{mood}, i}\|_2}$$
+            - $\text{Score}(i)$ = recommendation score of track $i$.
+            - $\mathbf{m}_{\text{user}}$ = user's mood vector.
+            - $\mathbf{v}_{\text{mood}, i}$ = mood vector of track $i$.
+            - $\|\cdot\|_2$ = L2 norm (vector length).
+          - with texture music index:
+            $$\text{Score}(i) = \gamma \cdot \cos\!\left(\mathbf{m}_{\text{user}}, \mathbf{v}_{\text{mood}, i}\right) + (1 - \gamma) \cdot \left(1 - \left|T_{\text{pref}} - T_{\text{track}, i}\right|\right)$$
+            - $\gamma$ = mood-vs-texture weight.
+            - $\cos(\cdot, \cdot)$ = cosine similarity.
+            - $\mathbf{m}_{\text{user}}$ = user's mood vector.
+            - $\mathbf{v}_{\text{mood}, i}$ = mood vector of track $i$.
+            - $T_{\text{pref}}$ = user's texture preference.
+            - $T_{\text{track}, i}$ = texture index of track $i$.
+          - tuning of $\gamma$:
+            - treated as a tunable preference-balance parameter in $[0, 1]$.
+            - default $\gamma = 0.75$, so affective alignment remains primary while texture preference shapes ranking.
+            - sensitivity evaluated in ablation.
+          - rationale:
+            - cosine similarity measures directional alignment in 4D mood composition regardless of global slider scale.
+            - e.g., `[0.4, 0.2, 0.0, 0.0]` and `[0.8, 0.4, 0.0, 0.0]` express the same 2:1 `happy`-to-`energetic` ratio.
+            - $1 - |T_{\text{pref}} - T_{\text{track}}|$ maps L1 texture proximity into $[0, 1]$, on the same scale as positive cosine similarity.
+              - $T_{\text{pref}}$ = user's texture preference.
+              - $T_{\text{track}}$ = texture index of the track.
+        - mood transition mode:
+          - definition:
+            - operationalizes the clinical Iso-Principle (Heiderscheit & Madson, 2015; Starcke & von Georgi, 2024).
+            - creates $N$ stepwise interpolation waypoints from `current moods` ($\mathbf{m}_{\text{start}}$) to `target moods` ($\mathbf{m}_{\text{target}}$).
+            - produces a gradual mood-regulation playlist.
+          - waypoint interpolation:
+            $$\mathbf{m}^{(t)} = (1 - \lambda_t)\,\mathbf{m}_{\text{start}} + \lambda_t\,\mathbf{m}_{\text{target}}, \quad t = 0, 1, \dots, N - 1$$
+            - $\mathbf{m}^{(t)}$ = mood waypoint at step $t$.
+            - $\lambda_t$ = transition progress at step $t$ ($0$ to $1$).
+            - $\mathbf{m}_{\text{start}}$ = current mood vector.
+            - $\mathbf{m}_{\text{target}}$ = target mood vector.
+            - $N$ = playlist length.
+          - pacing options:
+            - default linear pacing:
+              $$\lambda_t = \frac{t}{N - 1}$$
+              - $t$ = step index.
+              - $N$ = playlist length.
+            - smooth cosine easing (tested in ablation, gentler emotional onset and landing):
+              $$\lambda_t = \frac{1 - \cos(\pi t / (N-1))}{2}$$
+              - $t$ = step index.
+              - $N$ = playlist length.
+              - $\pi$ = the constant pi.
+          - selection procedure:
+            - for each step $t = 0, \dots, N-1$, select sequentially.
+            - pick the highest-scoring unselected track $i \notin \mathcal{P}_{<t}$.
+              - $\mathcal{P}_{<t}$ = set of tracks already selected before step $t$.
+          - without texture music index:
+            $$\text{Score}(i, t) = \cos\!\left(\mathbf{m}^{(t)}, \mathbf{v}_{\text{mood}, i}\right) - \eta \cdot \mathbf{1}_{t > 0}\,\left\|\mathbf{v}_{\text{mood}, i} - \mathbf{v}_{\text{mood}, i_{t-1}}\right\|_2$$
+            - $\text{Score}(i, t)$ = score of track $i$ at step $t$.
+            - $\mathbf{m}^{(t)}$ = mood waypoint at step $t$.
+            - $\mathbf{v}_{\text{mood}, i}$ = mood vector of track $i$.
+            - $\mathbf{v}_{\text{mood}, i_{t-1}}$ = mood vector of the previously selected track.
+            - $\eta$ = step-continuity regularization weight ($\eta \ge 0$, optional).
+            - $\mathbf{1}_{t > 0}$ = indicator, $1$ if $t > 0$ and $0$ otherwise.
+          - with texture music index:
+            $$\text{Score}(i, t) = \gamma \cdot \cos\!\left(\mathbf{m}^{(t)}, \mathbf{v}_{\text{mood}, i}\right) + (1 - \gamma) \cdot \left(1 - \left|T^{(t)} - T_{\text{track}, i}\right|\right) - \eta \cdot \mathbf{1}_{t > 0}\,\left\|\mathbf{v}_{\text{mood}, i} - \mathbf{v}_{\text{mood}, i_{t-1}}\right\|_2$$
+            - $\text{Score}(i, t)$ = score of track $i$ at step $t$.
+            - $\gamma$ = mood-vs-texture weight.
+            - $\mathbf{m}^{(t)}$ = mood waypoint at step $t$.
+            - $\mathbf{v}_{\text{mood}, i}$ = mood vector of track $i$.
+            - $T^{(t)}$ = texture preference at step $t$.
+            - $T_{\text{track}, i}$ = texture index of track $i$.
+            - $\eta$ = step-continuity regularization weight.
+            - $\mathbf{1}_{t > 0}$ = indicator, $1$ if $t > 0$ and $0$ otherwise.
+            - $\mathbf{v}_{\text{mood}, i_{t-1}}$ = mood vector of the previously selected track.
+          - texture preference options:
+            - constant:
+              $$T^{(t)} = T_{\text{pref}}$$
+              - $T^{(t)}$ = texture preference at step $t$.
+              - $T_{\text{pref}}$ = user's texture preference.
+            - transitioning (if the user also wishes to transition acoustic texture):
+              $$T^{(t)} = (1 - \lambda_t)\,T_{\text{start}} + \lambda_t\,T_{\text{target}}$$
+              - $\lambda_t$ = transition progress at step $t$.
+              - $T_{\text{start}}$ = starting texture preference.
+              - $T_{\text{target}}$ = target texture preference.
+          - effect of $\eta$:
+            - $\eta = 0$ recovers pure waypoint matching.
+            - small $\eta > 0$ prevents jarring acoustic jumps between consecutive songs.
+          - rationale:
+            - enforces greedy no-duplicate selection ($i \notin \mathcal{P}_{<t}$) across interpolated 4D waypoints.
+            - playlist begins by validating the listener's initial affect ($\mathbf{m}^{(0)} = \mathbf{m}_{\text{start}}$).
+              - $\mathbf{m}^{(0)}$ = first waypoint.
+              - $\mathbf{m}_{\text{start}}$ = current mood vector.
+            - progresses monotonically toward $\mathbf{m}_{\text{target}}$ without abrupt emotional whiplash.
+            - remains fast enough for interactive real-time generation.
+      - offline recommender evaluation metrics:
+        - static mode:
+          - top-K mean cosine alignment.
+          - NDCG@K / Precision@K against ground-truth mood labels for pure-mood queries.
+          - mean texture alignment error ($\text{MAE}_T$).
+          - Intra-List Diversity (ILD in audio feature space).
+          - catalog coverage.
+        - mood transition mode:
+          - Trajectory Adherence Error:
+            $$\text{TAE} = \frac{1}{N}\sum_{t=0}^{N-1} \left[1 - \cos(\mathbf{m}^{(t)}, \mathbf{v}_{\text{mood}, i_t})\right]$$
+            - $\text{TAE}$ = Trajectory Adherence Error.
+            - $N$ = playlist length.
+            - $t$ = step index.
+            - $\mathbf{m}^{(t)}$ = mood waypoint at step $t$.
+            - $\mathbf{v}_{\text{mood}, i_t}$ = mood vector of the track selected at step $t$.
+          - Transition Smoothness (mean consecutive L2 step size):
+            $$\text{TS} = \frac{1}{N-1}\sum_{t=1}^{N-1}\left\|\mathbf{v}_t - \mathbf{v}_{t-1}\right\|_2$$
+            - $\text{TS}$ = Transition Smoothness (smaller = smoother).
+            - $N$ = playlist length.
+            - $\mathbf{v}_t$ = mood vector of the track at step $t$.
+            - $\mathbf{v}_{t-1}$ = mood vector of the track at the previous step.
+            - compared against an abrupt target-only non-Iso baseline.
+          - Directional Monotonicity:
+            - Spearman rank correlation between step index $t$ and similarity to $\mathbf{m}_{\text{target}}$.
+          - playlist uniqueness:
+            - 100% zero duplicates.
+        - rationale:
+          - the Moodify dataset lacks historical user clicks.
+          - these quantitative geometric, distributional, and trajectory metrics give rigorous, reproducible offline validation.
+          - suitable for an IEEE evaluation section alongside qualitative Streamlit case studies.
+- Novelty and/or Contribution:
+  - objective, non-compensatory arousal engineering framework:
+    - introduces a 2-stage selection and FIS-calibration protocol driven by $S_1$ (Stage 1 threshold-free signal quality) and $S_2$ (Stage 2 full geometric composite score).
+    - $S_2$ = Weighted Geometric Mean over four orthogonal, chance-adjusted pillars:
+      - Cliff's $\delta^+$.
+      - Kruskal-Wallis $\eta^2_H$.
+      - chance-corrected radius-weighted cosine alignment with exact closed-form arc baseline adjustment for `energetic`.
+      - Youden-threshold scale calibration.
+    - resolves Spotify fixed-valence confounding, intra-hemisphere rank assumptions, and origin-singularity biases in circumplex validation.
+  - decoupled dual-engine data-driven FIS architecture:
+    - replaces monolithic heuristic fuzzy recommenders (e.g., Azkarayan, 2024) with two transparent, Ruspini-partitioned fuzzy engines:
+      - a 4D continuous Mood Profiling engine.
+      - an orthogonal organic-to-synthetic Texture Music Index engine.
+    - prevents rule explosion while supporting expressive multi-mood and timbral personalization.
+  - large-scale Mamdani vs Sugeno comparative benchmark:
+    - controlled empirical comparison of Mamdani centroid vs zero-order Takagi-Sugeno inference across ~278k real-world tracks.
+    - quantifies exact trade-offs in mood separability, output fidelity, memory footprint, and runtime latency.
+  - fuzzy vector-space Iso-Principle playlist generator:
+    - formalizes clinical Iso-Principle emotional regulation into stepwise 4D fuzzy mood-vector interpolation.
+    - includes optional texture conditioning and step-continuity regularization.
+    - evaluated via quantitative trajectory adherence and smoothness metrics.
+- Ablation on evaluation, methodology used, computational cost, etc:
+  - ablation 1 (arousal feature engineering and composite score robustness):
+    - compare candidates:
+      - single features (`energy`, `loudness`, `tempo`, `danceability`).
+      - pairwise fusions (Linear, Power Interaction, Weighted Geometric, L2 Norm).
+      - unsupervised PCA PC1.
+    - compare scoring:
+      - additive composite baseline vs non-compensatory geometric composite score ($S_2$).
+      - Dirichlet/simplex weight sensitivity sweep.
+      - Leave-One-Metric-Out (LOMO) rank-stability analysis.
+    - verify `loudness` lower-tail winsorization ($P_1$) impact on Min-Max compression and fusion gains.
+      - $P_1$ = 1st percentile.
+  - ablation 2 (fuzzy inference engine design, Mood Profiling and Texture Index):
+    - Mamdani (centroid) vs zero-order Sugeno (weighted average):
+      - separability ($\eta^2_H$), top-1/top-2 alignment, OvR AUC.
+      - Mamdani–Sugeno rank correlation and MAD.
+      - batch execution time and RAM usage.
+    - membership function calibration:
+      - data-driven quantile Ruspini MFs.
+      - circumplex-aligned midpoint MFs (`p50 = 0.5`).
+      - uniform theoretical MFs.
+    - input dimensionality:
+      - 2-input circumplex baseline (`valence`, `arousal`) vs 4-input Mood Profiling FIS (`+ acousticness, danceability`).
+      - specifically quantify accuracy recovery on `calm` vs `sad` and `happy` vs `energetic`.
+    - t-norm operator sensitivity:
+      - `min` vs algebraic product (`prod`) on rule firing smoothness.
+  - ablation 3 (recommender scoring and Iso-Principle transition dynamics):
+    - static mode:
+      - without texture vs with texture across $\gamma \in \{0.50, 0.60, 0.70, 0.75, 0.80, 0.90, 1.00\}$ (Pareto curve of mood alignment vs texture MAE).
+      - cosine similarity vs negative Euclidean distance matching.
+    - mood transition mode:
+      - Iso-Principle linear interpolation vs cosine easing vs abrupt non-Iso baseline (direct target-mood retrieval).
+      - with and without continuity penalty $\eta$.
+      - evaluated on trajectory adherence error, smoothness, and directional monotonicity.
+  - ablation 4 (computational cost and deployment latency):
+    - offline catalog pre-computation cost across ~278k tracks (vectorized NumPy Mamdani vs Sugeno vs `scikit-fuzzy` baseline).
+    - online Streamlit query latency in milliseconds (top-K vectorized cosine retrieval and $N$-step transition synthesis).
+  - rationale: structuring ablations across representation, reasoning engine, retrieval mechanism, and runtime cost ensures every architectural claim in the IEEE paper is backed by controlled empirical evidence rather than unverified design choices.
