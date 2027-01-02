@@ -24,36 +24,43 @@ Using these fuzzy profiles, MoodFlow supports both immediate mood matching and g
 
 ### Project Architecture
 
+![MoodFlow Architecture](assets/moodflow-architecture.svg)
+
 ```mermaid
-flowchart TD
-    subgraph OFF["Offline Profiling Pipeline"]
-        A["Raw Spotify Audio Catalog (~278k Tracks)"]
-        B["Preprocessing and Arousal Calibration"]
-        C["Engine 1: Mood Profiling FIS (4D Mood Blend)"]
-        D["Engine 2: Texture Index FIS (Organic to Synthetic)"]
-        A --> B
-        B --> C
-        B --> D
+flowchart TB
+    subgraph OFF["Offline profiling"]
+        direction LR
+        DATA["Audio corpus<br/>~278k tracks"]
+        PRE["Feature calibration<br/>scaling and arousal"]
+        subgraph FIS["Dual-engine fuzzy inference"]
+            direction TB
+            MOOD["<b>Mood engine</b><br/>4D mood blend<br/>happy · energetic · calm · sad"]
+            TEX["<b>Texture engine</b><br/>organic–synthetic index"]
+        end
+        KB[("Track profiles<br/>mood, texture, and rules")]
+        DATA --> PRE --> FIS --> KB
     end
 
-    STORE[("Persisted Artifacts (Fuzzy Catalog, FIS Config, Scalers)")]
-    C --> STORE
-    D --> STORE
-
-    subgraph ON["Online Retrieval and Explainability"]
-        U["Listener Context (Current Mood, Optional Target and Texture)"]
-        REC["Context-Aware Vector Recommender"]
-        S["Static Mode (Direct Ranked Playlist)"]
-        I["Iso-Principle Mode (Stepwise Transition Playlist)"]
-        G["Glass-Box Inspector (Per-Track MFs and Fired Rules)"]
-
-        U --> REC
-        REC --> S
-        REC --> I
+    subgraph ON["Online recommendation"]
+        direction LR
+        CTX["Listener context<br/>current mood, optional<br/>target and texture"]
+        subgraph REC["Context-aware retrieval"]
+            direction TB
+            STATIC["<b>Static matching</b><br/>mood cosine and optional texture"]
+            ISO["<b>Iso-Principle transition</b><br/>stepwise path with smoothing"]
+        end
+        PLAY["Playlist<br/>ranked or stepwise"]
+        INSPECT["Glass-box inspector<br/>memberships and rules"]
+        CTX --> REC --> PLAY --> INSPECT
     end
 
-    STORE --> REC
-    STORE --> G
+    OFF -->|"retrieves from"| ON
+    OFF -. "rule trace" .-> ON
+
+    classDef plain fill:#ffffff,stroke:#6b7280,color:#1f2933
+    classDef mode fill:#f1f6fd,stroke:#a8b0bb,color:#1f2933
+    class DATA,PRE,KB,CTX,PLAY,INSPECT plain
+    class MOOD,TEX,STATIC,ISO mode
 ```
 
 At a conceptual level, the architecture is organized into four stages:
